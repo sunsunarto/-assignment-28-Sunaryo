@@ -1,30 +1,32 @@
-import { students } from '../route';
+import { NextResponse } from "next/server";
 
-export async function PUT(req, { params }) {
-  const id = parseInt(params.id);
-  const body = await req.json();
-  const { name, age } = body;
+export async function PUT(request, { params }) {
+  try {
+    const { id } = params;
+    const body = await request.json();
 
-  const index = students.findIndex((s) => s.id === id);
-  if (index === -1) {
-    return Response.json({ error: 'Student not found' }, { status: 404 });
+    const response = await fetch(
+      `https://course.summitglobal.id/students?id=${id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch data");
+    }
+
+    const data = await response.json();
+    return NextResponse.json(data, { status: 200 });
+  } catch (error) {
+    console.error("API Error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch users" },
+      { status: 500 }
+    );
   }
-
-  if (!name || typeof age !== 'number' || age < 1) {
-    return Response.json({ error: 'Invalid name or age' }, { status: 400 });
-  }
-
-  students[index] = { id, name, age };
-  return Response.json(students[index]);
-}
-
-export async function DELETE(_, { params }) {
-  const id = parseInt(params.id);
-  const index = students.findIndex((s) => s.id === id);
-  if (index === -1) {
-    return Response.json({ error: 'Student not found' }, { status: 404 });
-  }
-
-  const deleted = students.splice(index, 1);
-  return Response.json(deleted[0]);
 }

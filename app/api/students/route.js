@@ -1,25 +1,54 @@
-let students = [
-  { id: 1, name: 'Alice', age: 20 },
-  { id: 2, name: 'Bob', age: 22 },
-];
-let idCounter = 1;
+import { NextResponse } from 'next/server';
 
 export async function GET() {
-  return Response.json(students);
-}
+  try {
+    const response = await fetch('https://course.summitglobal.id/students', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
 
-export async function POST(req) {
-  const body = await req.json();
-  const { name, age } = body;
+    if (!response.ok) {
+      throw new Error('Failed to fetch data');
+    }
 
-  if (!name || typeof age !== 'number' || age < 1) {
-    return Response.json({ error: 'Invalid name or age' }, { status: 400 });
+    const data = await response.json();
+    return NextResponse.json(data, { status: 200 });
+  } catch (error) {
+    console.error('API Error:', error);
+    return NextResponse.json(
+      { error: 'Failed to fetch users' },
+      { status: 500 }
+    );
   }
-
-  const newStudent = { id: idCounter++, name, age };
-  students.push(newStudent);
-  return Response.json(newStudent, { status: 201 });
 }
 
-// Export shared data for [id]/route.js
-export { students };
+export async function POST(request) {
+  try {
+    const body = await request.json();
+
+    const response = await fetch('https://course.summitglobal.id/students', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    const data = await response.json();
+
+    if (response.status !== 201) {
+      console.error('External API Failed Response Status:', response.status);
+      console.error('External API Failed Response Body:', data);
+    }
+
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    console.error('API Error:', error);
+    return NextResponse.json(
+      { error: 'Failed to create user' },
+      { status: 500 }
+    );
+  }
+}
