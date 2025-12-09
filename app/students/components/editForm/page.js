@@ -33,20 +33,20 @@ function EditStudentForm({
       });
       const result = await response.json();
 
-      console.log(result);
-
-      if (result.body["is_success"]) {
+      if (result?.body?.is_success) {
         messageApi.success("Student updated.");
         setStudents((prevStudents) =>
           prevStudents.map((s) =>
-            s.id === studentData.id ? studentData : s
+            s.id === studentData.id ? { ...s, ...studentData } : s
           )
         );
       } else {
-        throw new Error(result.body.message || "Update was not successful.");
+        throw new Error(result?.body?.message || "Update was not successful.");
       }
     } catch (err) {
-      messageApi.error("Failed to update student.");
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to update student.";
+      messageApi.error(errorMessage);
       throw err;
     }
   }
@@ -55,14 +55,10 @@ function EditStudentForm({
     setIsSubmitting(true);
 
     try {
-      const studentDataWithId = {
-        ...values,
-        id: currentStudent.id,
-      };
-
+      const studentDataWithId = { ...values, id: currentStudent.id };
       await updateStudents(studentDataWithId);
-
       setIsEditModalVisible(false);
+      form.resetFields();
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "An unknown error occurred.";
@@ -85,12 +81,7 @@ function EditStudentForm({
       open={isEditModalVisible}
       onCancel={handleCancel}
       footer={[
-        <Button
-          key="back"
-          onClick={handleCancel}
-          disabled={isSubmitting}
-          className="rounded-lg"
-        >
+        <Button key="back" onClick={handleCancel} disabled={isSubmitting} className="rounded-lg">
           Cancel
         </Button>,
         <Button
@@ -105,34 +96,20 @@ function EditStudentForm({
       ]}
     >
       {contextHolder}
-      <Form
-        form={form}
-        layout="vertical"
-        name="edit_student_form"
-        onFinish={onFinish}
-        className="pt-4"
-      >
-        <Form.Item
-          name="name"
-          label="Student Name"
-          rules={[{ required: true, message: "Please input the student name!" }]}
-        >
+      <Form form={form} layout="vertical" name="edit_student_form" onFinish={onFinish} className="pt-4">
+        <Form.Item name="name" label="Student Name" rules={[{ required: true, message: "Please input the student name!" }]}>
           <Input placeholder="Input student name" className="rounded-lg p-2" />
         </Form.Item>
 
-        <Form.Item
-          name="class_name"
-          label="Class"
-          rules={[{ required: true, message: "Please input the class!" }]}
-        >
+        <Form.Item name="nis" label="NIS" rules={[{ required: true, message: "Please input the NIS!" }]}>
+          <Input placeholder="Input student NIS" className="rounded-lg p-2" />
+        </Form.Item>
+
+        <Form.Item name="class_name" label="Class" rules={[{ required: true, message: "Please input the class!" }]}>
           <Input placeholder="Input your class" className="rounded-lg p-2" />
         </Form.Item>
 
-        <Form.Item
-          name="major"
-          label="Major"
-          rules={[{ required: true, message: "Please input the major!" }]}
-        >
+        <Form.Item name="major" label="Major" rules={[{ required: true, message: "Please input the major!" }]}>
           <Input placeholder="Input your major" className="rounded-lg p-2" />
         </Form.Item>
       </Form>
