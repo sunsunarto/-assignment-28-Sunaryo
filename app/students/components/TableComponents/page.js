@@ -1,7 +1,14 @@
 "use client";
 import { Table, Tag, Spin, Button, Space, message, Popconfirm } from "antd";
 
-function TableComponents({ students, setStudents, loading, loadStudents, setIsEditModalVisible, setCurrentStudent }) {
+function TableComponents({
+  students = [], // ✅ default to empty array
+  setStudents,
+  loading,
+  loadStudents,
+  setIsEditModalVisible,
+  setCurrentStudent,
+}) {
   const [messageApi, contextHolder] = message.useMessage();
 
   const columns = [
@@ -10,7 +17,7 @@ function TableComponents({ students, setStudents, loading, loadStudents, setIsEd
       dataIndex: "name",
       key: "name",
       width: "20%",
-      sorter: (a, b) => (a.name || "").localeCompare(b.name),
+      sorter: (a, b) => (a.name || "").localeCompare(b.name || ""),
     },
     {
       title: "NIS (Student ID)",
@@ -25,16 +32,16 @@ function TableComponents({ students, setStudents, loading, loadStudents, setIsEd
       key: "class_name",
       width: "20%",
       render: (text) => <Tag color="geekblue">{text}</Tag>,
-      sorter: (a, b) => (a.class_name || "").localeCompare(b.class_name),
+      sorter: (a, b) => (a.class_name || "").localeCompare(b.class_name || ""),
     },
     {
       title: "Major",
       dataIndex: "major",
       key: "major",
       width: "20%",
-      render: (major) => {
-        return <Tag color="purple">{major ? major.toUpperCase() : "No_major"}</Tag>;
-      },
+      render: (major) => (
+        <Tag color="purple">{major ? major.toUpperCase() : "No_major"}</Tag>
+      ),
     },
     {
       title: "Actions",
@@ -69,7 +76,10 @@ function TableComponents({ students, setStudents, loading, loadStudents, setIsEd
     },
   ];
 
-  const filterInactiveStudents = students.filter((s) => s.status !== "inactive");
+  // ✅ Safe guard: students always an array
+  const filterInactiveStudents = (students || []).filter(
+    (s) => s.status !== "inactive"
+  );
 
   async function removeStudents(studentData) {
     try {
@@ -82,8 +92,8 @@ function TableComponents({ students, setStudents, loading, loadStudents, setIsEd
       });
       const result = await response.json();
 
-      if (result.body["is_success"]) {
-        setStudents(() => students.filter((s) => s.id !== studentData.id));
+      if (result.body?.is_success) {
+        setStudents((prev) => prev.filter((s) => s.id !== studentData.id));
         messageApi.success(`Successfully removed student. ID: ${studentData.id}`);
         loadStudents();
       }
